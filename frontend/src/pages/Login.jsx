@@ -18,7 +18,17 @@ export default function Login() {
     setErrores([]);
     setCargando(true);
     try { await entrar(correo.trim(), password); }
-    catch (err) { setErrores(mensajesDeError(err)); }
+    catch (err) {
+  if (
+    err.response?.data?.codigo === "CORREO_NO_VERIFICADO"
+  ) {
+    setErrores([
+      "Debes verificar tu correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada."
+    ]);
+  } else {
+    setErrores(mensajesDeError(err));
+  }
+}
     finally { setCargando(false); }
   };
 
@@ -35,6 +45,15 @@ export default function Login() {
         <Campo etiqueta="Contraseña"><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></Campo>
         <button className="btn" disabled={cargando}>{cargando ? "Ingresando…" : "Ingresar"}</button>
         <p className="centro">¿Eres cliente nuevo? <Link to="/registro">Crea tu cuenta</Link></p>
+        <p className="centro">
+          ¿Aún no verificas tu cuenta?{" "}
+          <Link
+            to="/reenviar-correo"
+            state={{ correo: correo }}
+          >
+            Reenviar correo
+          </Link>
+        </p>
       </form>
     </div>
   );

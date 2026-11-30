@@ -31,15 +31,119 @@ def solicitud(acabado, **extra):
             "detalles": [{"descripcion": "Muros", "textura": "NORMAL", "cantidad": "100", "tipo_acabado": acabado.pk}], **extra}
 
 
-def test_registro_de_cliente_y_login():
-    api = APIClient()
-    r = api.post("/api/auth/registro/", {"nombre": "Ana", "correo": "ana@x.cl", "password": CLAVE, "tipo": "PARTICULAR",
-                                         "nombre_razon_social": "Ana Soto", "rut": "12.345.678-5"}, format="json")
-    assert r.status_code == 201
-    assert Usuario.objects.get(correo="ana@x.cl").rol == "CLIENTE"
-    assert Cliente.objects.get(rut="12345678-5")
-    assert api.post("/api/auth/login/", {"correo": "ana@x.cl", "password": CLAVE}, format="json").status_code == 200
+def test_registro_de_cliente_y_login(mailoutbox):
+    from urllib.parse import urlparse, parse_qs
 
+    api = APIClient()
+
+    datos = {
+        "nombre": "Ana",
+        "correo": "ana@x.cl",
+        "password": CLAVE,
+        "tipo": "PARTICULAR",
+        "nombre_razon_social": "Ana Soto",
+        "rut": "12.345.678-5"
+    }
+
+    r = api.post(
+        "/api/auth/registro/",
+        datos,
+        format="json"
+    )
+
+    assert r.status_code == 201
+    assert r.data["requiere_verificacion"] is True
+
+    usuario = Usuario.objects.get(correo="ana@x.cl")
+
+    assert usuario.rol == "CLIENTE"
+    assert usuario.correo_verificado is False
+    assert usuario.requiere_verificacion_correo is True
+    assert Cliente.objects.get(rut="12345678-5")
+
+    credenciales = {
+        "correo": "ana@x.cl",
+        "password": CLAVE
+    }
+
+    login = api.post(
+        "/api/auth/login/",
+        credenciales,
+        format="json"
+    )
+
+    assert login.status_code == 403
+    assert "access" not in login.data
+    assert "refresh" not in login.data
+
+    assert len(mailoutbox) == 1
+    assert mailoutbox[0].to == ["ana@x.cl"]
+
+    enlace = next(
+        linea.strip()
+        for linea in mailoutbox[0].body.splitlines()
+        if "/verificar-correo?token=" in linea
+    )
+
+    token = parse_qs(urlparse(enlace).query)["token"][0]
+
+    verificacion = api.post(
+        "/api/auth/verificar-correo/",
+        {"token": token},
+        format="json"
+    )
+
+    assert verificacion.status_code == 200
+
+    usuario.refresh_from_db()
+
+    assert usuario.correo_verificado is True
+    assert usuario.fecha_verificacion_correo is not None
+
+    login = api.post(
+        "/api/auth/login/",
+        credenciales,
+        format="json"
+    )
+
+    assert login.status_code == 200
+    assert "access" in login.data
+
+def test_registro_revierte_cuenta_si_falla_correo(monkeypatch):
+    def fallo_correo(usuario):
+        raise OSError("Servicio de correo no disponible")
+
+    monkeypatch.setattr(
+        "apps.clientes.views.enviar_correo_verificacion",
+        fallo_correo
+    )
+
+    api = APIClient()
+
+    datos = {
+        "nombre": "Ana",
+        "correo": "ana@x.cl",
+        "password": CLAVE,
+        "tipo": "PARTICULAR",
+        "nombre_razon_social": "Ana Soto",
+        "rut": "12.345.678-5"
+    }
+
+    r = api.post(
+        "/api/auth/registro/",
+        datos,
+        format="json"
+    )
+
+    assert r.status_code == 503
+
+    assert not Usuario.objects.filter(
+        correo="ana@x.cl"
+    ).exists()
+
+    assert not Cliente.objects.filter(
+        rut="12345678-5"
+    ).exists()
 
 def test_registro_rechaza_rut_invalido_y_no_permite_elegir_rol():
     api = APIClient()

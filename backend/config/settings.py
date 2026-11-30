@@ -138,3 +138,26 @@ CHAT_PROVEEDOR = os.getenv("CHAT_PROVEEDOR", "claude")  # claude | ninguno
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 CHAT_MODELO = os.getenv("CHAT_MODELO", "claude-haiku-5-5")
 CHAT_TIMEOUT_SEGUNDOS = float(os.getenv("CHAT_TIMEOUT_SEGUNDOS", "8"))
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+)
+
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1") == "1"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_TIMEOUT = 15
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "CotizaPro <no-reply@cotizapro.cl>"
+)
+
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+)
+
+CORREO_VERIFICACION_SEGUNDOS = 3600

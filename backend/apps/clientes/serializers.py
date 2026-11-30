@@ -34,6 +34,20 @@ class RegistroClienteSerializer(serializers.Serializer):
 
     @transaction.atomic
     def create(self, d):
-        u = Usuario.objects.create_user(correo=d["correo"], password=d["password"], nombre=d["nombre"], rol=Rol.CLIENTE)
-        return Cliente.objects.create(usuario=u, tipo=d["tipo"], nombre_razon_social=d["nombre_razon_social"], rut=d["rut"],
-                                      telefono=d.get("telefono") or None, correo_contacto=d["correo"])
+        u = Usuario.objects.create_user(
+            correo=d["correo"],
+            password=d["password"],
+            nombre=d["nombre"],
+            rol=Rol.CLIENTE,
+            correo_verificado=False,
+            requiere_verificacion_correo=True,
+        )
+
+        return Cliente.objects.create(
+            usuario=u,
+            tipo=d["tipo"],
+            nombre_razon_social=d["nombre_razon_social"],
+            rut=d["rut"],
+            telefono=d.get("telefono") or None,
+            correo_contacto=d["correo"],
+        )

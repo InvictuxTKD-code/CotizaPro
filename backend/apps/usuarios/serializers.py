@@ -30,7 +30,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
     def create(self, datos):
         if "password" not in datos:
             raise serializers.ValidationError({"password": "La contraseña es obligatoria."})
-        return Usuario.objects.create_user(correo=datos.pop("correo"), password=datos.pop("password"), **datos)
+        return Usuario.objects.create_user(correo=datos["correo"], password=datos["password"],nombre=datos["nombre"], rol=Rol.CLIENTE, correo_verificado=False, requiere_verificacion_correo=True)
 
     def update(self, instancia, datos):
         password = datos.pop("password", None)
@@ -51,3 +51,13 @@ class PerfilSerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     correo = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+
+
+class VerificarCorreoSerializer(serializers.Serializer):
+    token = serializers.CharField(
+        max_length=2048,
+        write_only=True
+    )
+
+class ReenviarCorreoSerializer(serializers.Serializer):
+    correo = serializers.EmailField(max_length=150)
