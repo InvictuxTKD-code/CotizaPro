@@ -69,9 +69,20 @@ def _faq():
         (("vigencia", "valida", "cuanto dura", "caduca"),
          "El presupuesto en PDF indica 30 días de vigencia.", None),
         (("estado de mi cotizacion", "mi cotizacion esta", "cotizacion pendiente", "cotizacion aprobada", "seguimiento de mi"),
-         "Tu cotización puede estar Pendiente (en revisión), Aprobada o Rechazada. Puedes ver el estado y su historial en «Mis cotizaciones».", None),
+         "Tu cotización puede estar Pendiente, Aprobada, Rechazada o Anulada. Puedes consultar su estado y su historial en «Mis cotizaciones».", None),
         (("donde estan", "donde trabajan", "ubicacion", "estan en valdivia", "cobertura"),
          "M y C Revestimientos y Pinturas SpA trabaja desde Valdivia. Para consultas de cobertura de otras zonas, puedo derivarte a un Supervisor.", None),
+         (("anular mi cotizacion", "cancelar mi cotizacion",
+  "cotizacion anulada", "anular una cotizacion"),
+ "La anulación de una cotización aprobada debe ser realizada por un administrador de M y C. Puedes solicitar ayuda a un Supervisor. El PDF de una cotización anulada no tiene validez comercial.", None),
+        (("olvide mi contrasena", "recuperar mi contrasena",
+        "recuperar contrasena", "restablecer contrasena",
+        "no recuerdo mi contrasena"),
+        "Desde la pantalla de inicio de sesión selecciona la opción de recuperación de contraseña. Recibirás un enlace temporal en tu correo previamente verificado para establecer una nueva contraseña.", None),
+
+        (("verificar mi correo", "verificar correo",
+        "correo de verificacion", "confirmar mi correo"),
+        "Revisa tu bandeja de entrada y la carpeta de correo no deseado. Las nuevas cuentas deben verificar su correo antes de acceder. Si ya tienes una cuenta antigua, puedes solicitar la verificación desde Mi cuenta.", None),
     ]
 
 
@@ -100,8 +111,14 @@ INFORMACIÓN AUTORIZADA
 - Pasos para cotizar: registrarse o iniciar sesión → «Nueva cotización» → datos de la obra → elegir si los materiales los pone M y C o la obra → agregar trabajos con sus m² o metros lineales → enviar. El sistema calcula el presupuesto; se descarga en PDF cuando está calculado.
 - Si los materiales los pone M y C, el valor por m² incluye materiales (obra vendida). Si los pone el cliente, se cotiza solo mano de obra.
 - Si el cliente no tiene medidas, puede marcar «No tengo las medidas»; un Supervisor coordina la medición.
-- Los presupuestos se informan en valores netos (sin IVA) y tienen 30 días de vigencia. Estados: Pendiente, Aprobada, Rechazada.
-- Trabajos que se cotizan: {trabajos}.
+- Los presupuestos se informan en valores netos y normalmente tienen 30 días de vigencia.
+- Estados de cotización: Pendiente, Aprobada, Rechazada y Anulada.
+- Solo un administrador puede anular una cotización aprobada.
+- Una cotización anulada conserva su historial, pero su PDF no tiene validez comercial.
+- Las nuevas cuentas de clientes deben verificar su correo electrónico.
+- Los usuarios antiguos pueden verificar su correo desde Mi cuenta.
+- La recuperación de contraseña se realiza mediante un enlace temporal enviado al correo previamente verificado.
+- Nunca solicites contraseñas, códigos de verificación ni enlaces de recuperación.
 """
 
 

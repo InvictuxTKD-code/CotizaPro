@@ -47,6 +47,7 @@ class Cotizacion(models.Model):
         PENDIENTE = "PENDIENTE", "Pendiente"
         APROBADA = "APROBADA", "Aprobada"
         RECHAZADA = "RECHAZADA", "Rechazada"
+        ANULADA = "ANULADA", "Anulada"
 
     class OrigenMateriales(models.TextChoices):
         EMPRESA = "EMPRESA", "M y C"
@@ -71,6 +72,11 @@ class Cotizacion(models.Model):
     iva = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True)
     total = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True)
     observaciones = models.TextField(blank=True, null=True)
+    motivo_anulacion = models.TextField(blank=True, null=True)
+    fecha_anulacion = models.DateTimeField(
+        null=True,
+        blank=True
+    )
 
     class Meta:
         db_table = "cotizacion"

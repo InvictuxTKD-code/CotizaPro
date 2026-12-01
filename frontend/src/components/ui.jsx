@@ -1,6 +1,16 @@
 export function Estado({ valor }) {
-  const t = { PENDIENTE: "Pendiente", APROBADA: "Aprobada", RECHAZADA: "Rechazada" }[valor] ?? valor;
-  return <span className={`badge ${String(valor).toLowerCase()}`}>{t}</span>;
+  const t = {
+    PENDIENTE: "Pendiente",
+    APROBADA: "Aprobada",
+    RECHAZADA: "Rechazada",
+    ANULADA: "Anulada"
+  }[valor] ?? valor;
+
+  return (
+    <span className={`badge ${String(valor).toLowerCase()}`}>
+      {t}
+    </span>
+  );
 }
 
 export function Errores({ lista }) {

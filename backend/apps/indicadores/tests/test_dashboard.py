@@ -25,7 +25,7 @@ def test_indicadores_reflejan_los_datos_reales(mundo):
     mundo["adm"].post(f"/api/cotizaciones/{b}/rechazar/")
     d = mundo["adm"].get("/api/dashboard/?dias=30").data
     assert d["resumen"]["solicitudes"] == 3
-    assert d["resumen"]["por_estado"] == {"PENDIENTE": 1, "APROBADA": 1, "RECHAZADA": 1}
+    assert d["resumen"]["por_estado"] == {"PENDIENTE": 1, "APROBADA": 1, "RECHAZADA": 1, "ANULADA": 0}
     assert d["resumen"]["ventas_neto"] == 450000 and d["resumen"]["ticket_promedio"] == 450000
     assert d["kpi"]["conversion"] == {"valor": 50.0, "casos": 2, "meta": "≥ 60 %"}
     assert d["kpi"]["inventario_automatico"]["valor"] == 100.0

@@ -4,7 +4,10 @@ from django.utils import timezone
 
 from apps.auditoria.servicio import registrar
 from apps.inventario.models import Material
-from apps.inventario.servicio import descontar_por_aprobacion
+from apps.inventario.servicio import (
+    descontar_por_aprobacion,
+    devolver_por_anulacion,
+)
 
 from .calculo import calcular_presupuesto
 from .models import Cotizacion, DetalleCotizacion, HistorialEstado, InsumoCotizacion
@@ -86,3 +89,68 @@ def rechazar(cotizacion, usuario, motivo=None, request=None):
     cotizacion.save(update_fields=["estado", "observaciones"])
     registrar_estado(cotizacion, anterior, cotizacion.estado, usuario)
     registrar("RECHAZAR_COTIZACION", "cotizacion", cotizacion.pk, usuario, motivo, request)
+
+@transaction.atomic
+def anular(cotizacion, usuario, motivo, request=None):
+    cotizacion = Cotizacion.objects.select_for_update().get(
+        pk=cotizacion.pk
+    )
+
+    if cotizacion.estado != Cotizacion.Estado.APROBADA:
+        raise TransicionInvalida(
+            "Solo se pueden anular cotizaciones aprobadas."
+        )
+
+    motivo = (motivo or "").strip()
+
+    if not motivo:
+        raise TransicionInvalida(
+            "Debes indicar el motivo de anulación."
+        )
+
+    if len(motivo) > 500:
+        raise TransicionInvalida(
+            "El motivo no puede superar los 500 caracteres."
+        )
+
+    if (
+        cotizacion.origen_materiales
+        == Cotizacion.OrigenMateriales.EMPRESA
+    ):
+        devolver_por_anulacion(
+            cotizacion,
+            usuario,
+            request
+        )
+
+    anterior = cotizacion.estado
+
+    cotizacion.estado = Cotizacion.Estado.ANULADA
+    cotizacion.motivo_anulacion = motivo
+    cotizacion.fecha_anulacion = timezone.now()
+
+    cotizacion.save(
+        update_fields=[
+            "estado",
+            "motivo_anulacion",
+            "fecha_anulacion"
+        ]
+    )
+
+    registrar_estado(
+        cotizacion,
+        anterior,
+        cotizacion.estado,
+        usuario
+    )
+
+    registrar(
+        "ANULAR_COTIZACION",
+        "cotizacion",
+        cotizacion.pk,
+        usuario,
+        motivo,
+        request
+    )
+
+    return cotizacion

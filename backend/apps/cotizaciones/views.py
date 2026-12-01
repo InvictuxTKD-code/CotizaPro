@@ -16,9 +16,9 @@ from apps.usuarios.permisos import EsAdministrador, EsPersonalInterno
 from .calculo import DatosFaltantes
 from .models import Cotizacion, DetalleCotizacion, TipoAcabado
 from .serializers import (CotizacionCrearSerializer, CotizacionDetalleSerializer, CotizacionListaSerializer,
-                          MedidasSerializer, TipoAcabadoAdminSerializer, TipoAcabadoSerializer)
+                          MedidasSerializer, TipoAcabadoAdminSerializer, TipoAcabadoSerializer, AnularCotizacionSerializer)
 from .pdf import generar_pdf
-from .servicio import TransicionInvalida, aprobar, calcular_y_guardar, rechazar, registrar_estado
+from .servicio import TransicionInvalida, aprobar, calcular_y_guardar, rechazar, registrar_estado, anular
 
 
 class AcabadosView(ListAPIView):
@@ -62,21 +62,41 @@ class CotizacionViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.R
 
     def get_queryset(self):
         u = self.request.user
-        qs = Cotizacion.objects.select_related("cliente").prefetch_related("detalles", "insumos", "historial")
-        if u.rol == Rol.CLIENTE:  # el cliente solo ve lo suyo
-            return qs.filter(cliente__usuario=u)
-        p = self.request.query_params  # HU06: filtros por cliente, estado y fecha
-        if c := p.get("cliente"):
-            filtro = Q(cliente__nombre_razon_social__icontains=c) | Q(cliente__rut__icontains=c)
-            if c.isdigit() and len(c) <= 6:  # número corto = id de cliente
-                filtro |= Q(cliente__id=int(c))
-            qs = qs.filter(filtro)
+
+        qs = Cotizacion.objects.select_related(
+            "cliente"
+        ).prefetch_related(
+            "detalles",
+            "insumos",
+            "historial"
+        )
+
+        if u.rol == Rol.CLIENTE:
+            qs = qs.filter(cliente__usuario=u)
+
+        p = self.request.query_params
+
+        if u.rol != Rol.CLIENTE:
+            if c := p.get("cliente"):
+                filtro = (
+                    Q(cliente__nombre_razon_social__icontains=c)
+                    | Q(cliente__rut__icontains=c)
+                )
+
+                if c.isdigit() and len(c) <= 6:
+                    filtro |= Q(cliente__id=int(c))
+
+                qs = qs.filter(filtro)
+
         if e := p.get("estado"):
             qs = qs.filter(estado=e.upper())
+
         if d := p.get("desde"):
             qs = qs.filter(fecha_solicitud__date__gte=d)
+
         if h := p.get("hasta"):
             qs = qs.filter(fecha_solicitud__date__lte=h)
+
         return qs
 
     def get_serializer_context(self):
@@ -175,19 +195,85 @@ class CotizacionViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.R
     @action(detail=True, methods=["post"], permission_classes=[EsPersonalInterno])
     def rechazar(self, request, pk=None):
         cot = self.get_object()
+
         try:
-            rechazar(cot, request.user, request.data.get("motivo"), request)
+            rechazar(
+                cot,
+                request.user,
+                request.data.get("motivo"),
+                request
+            )
+
         except TransicionInvalida as e:
-            return Response({"detalle": str(e)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(CotizacionDetalleSerializer(Cotizacion.objects.get(pk=cot.pk), context={"request": request}).data)
+            return Response(
+                {"detalle": str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(
+            CotizacionDetalleSerializer(
+                Cotizacion.objects.get(pk=cot.pk),
+                context={"request": request}
+            ).data
+        )
+
+    @action(
+        detail=True,
+        methods=["post"],
+        permission_classes=[EsAdministrador]
+    )
+    def anular(self, request, pk=None):
+        cot = self.get_object()
+
+        serializer = AnularCotizacionSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        motivo = serializer.validated_data["motivo"]
+
+        try:
+            cot = anular(
+                cot,
+                request.user,
+                motivo,
+                request
+            )
+
+        except TransicionInvalida as e:
+            return Response(
+                {"detalle": str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(
+            CotizacionDetalleSerializer(
+                cot,
+                context={"request": request}
+            ).data,
+            status=status.HTTP_200_OK
+        )
 
     @action(detail=True, methods=["get"])
     def pdf(self, request, pk=None):
-        """HU08: solo si la cotización ya fue calculada. El cliente solo descarga las suyas (get_queryset)."""
         cot = self.get_object()
+
         if not cot.calculada:
-            return Response({"detalle": "La cotización aún no está calculada: no hay presupuesto para descargar."},
-                            status=status.HTTP_409_CONFLICT)
-        resp = HttpResponse(generar_pdf(cot), content_type="application/pdf")
-        resp["Content-Disposition"] = f'attachment; filename="presupuesto-COD-{cot.pk:03d}.pdf"'
+            return Response(
+                {
+                    "detalle": "La cotización aún no está calculada: no hay presupuesto para descargar."
+                },
+                status=status.HTTP_409_CONFLICT
+            )
+
+        resp = HttpResponse(
+            generar_pdf(cot),
+            content_type="application/pdf"
+        )
+
+        resp["Content-Disposition"] = (
+            f'attachment; filename="presupuesto-COD-{cot.pk:03d}.pdf"'
+        )
+
         return resp

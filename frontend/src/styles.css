@@ -148,3 +148,4 @@ td.der:last-child { white-space: nowrap; }
 .chat-contacto { background: var(--tarjeta); border: 1px dashed var(--borde); border-radius: 10px; padding: .5rem; } .chat-contacto > div { display: flex; gap: .4rem; margin-top: .3rem; }
 .chat-hilo { display: flex; flex-direction: column; gap: .4rem; max-height: 260px; overflow-y: auto; background: var(--fondo); border-radius: 10px; padding: .6rem; }
 .estrellas { display: flex; align-items: center; gap: .15rem; margin-bottom: .75rem; } .estrellas button { font-size: 1.8rem; line-height: 1; background: transparent; border: 0; cursor: pointer; color: var(--borde); padding: 0 .1rem; } .estrellas button.on { color: var(--dorado); } .estrellas small { margin-left: .6rem; }
+.badge.anulada { background: #e2e8f0; color: #475569; border: 1px solid #94a3b8; }

@@ -139,11 +139,29 @@ FACTOR_TEXTURA = {"LISA": "1.10", "NORMAL": "1.00", "RUGOSA": "0.85"}
 INSUMOS_POR_PINTOR = ["Rodillo", "Brocha"]  # categorías del catálogo de materiales
 SEMANAS_VIDA_UTIL_INSUMO = 2
 
-# Asistente virtual (HU05). Sin clave el chat responde con textos predefinidos (contingencia, SLA-03).
-CHAT_PROVEEDOR = os.getenv("CHAT_PROVEEDOR", "claude")  # claude | ninguno
+CHAT_PROVEEDOR = os.getenv(
+    "CHAT_PROVEEDOR", "groq"
+).strip().lower()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-CHAT_MODELO = os.getenv("CHAT_MODELO", "claude-haiku-5-5")
-CHAT_TIMEOUT_SEGUNDOS = float(os.getenv("CHAT_TIMEOUT_SEGUNDOS", "8"))
+
+MODELOS_CHAT = {
+    "groq": "openai/gpt-oss-20b",
+    "openai": "gpt-4.1-mini",
+    "claude": "claude-haiku-5-5",
+    "ninguno": ""
+}
+
+CHAT_MODELO = os.getenv(
+    "CHAT_MODELO",
+    MODELOS_CHAT.get(CHAT_PROVEEDOR, "")
+)
+
+CHAT_TIMEOUT_SEGUNDOS = float(
+    os.getenv("CHAT_TIMEOUT_SEGUNDOS", "8")
+)
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend"
