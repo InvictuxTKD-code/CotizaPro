@@ -44,9 +44,6 @@ def obtener_usuario_desde_token(token):
         if usuario.correo_verificado:
             return None
 
-        if not usuario.requiere_verificacion_correo:
-            return None
-
         if not constant_time_compare(
             datos["firma"], firma_usuario(usuario)
         ):

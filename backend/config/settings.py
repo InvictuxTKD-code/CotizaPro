@@ -105,10 +105,16 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    # Sesión corta: el cierre por inactividad lo refuerza el frontend (HU01, criterio 4).
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("JWT_ACCESS_MINUTES", "15"))),
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        minutes=int(os.getenv("JWT_ACCESS_MINUTES", "15"))
+    ),
     "REFRESH_TOKEN_LIFETIME": timedelta(hours=8),
     "AUTH_HEADER_TYPES": ("Bearer",),
+    "CHECK_REVOKE_TOKEN": True,
+    "REVOKE_TOKEN_CLAIM": "hash_password",
+    "TOKEN_REFRESH_SERIALIZER": (
+        "apps.usuarios.serializers.RefreshSeguroSerializer"
+    ),
 }
 
 CORS_ALLOWED_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
@@ -161,3 +167,4 @@ FRONTEND_URL = os.getenv(
 )
 
 CORREO_VERIFICACION_SEGUNDOS = 3600
+RECUPERACION_PASSWORD_SEGUNDOS = 1800

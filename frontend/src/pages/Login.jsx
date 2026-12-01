@@ -44,6 +44,14 @@ export default function Login() {
         <Campo etiqueta="Correo"><input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="username" required autoFocus /></Campo>
         <Campo etiqueta="Contraseña"><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></Campo>
         <button className="btn" disabled={cargando}>{cargando ? "Ingresando…" : "Ingresar"}</button>
+        <p className="centro">
+          <Link
+            to="/recuperar-password"
+            state={{ correo: correo }}
+          >
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </p>
         <p className="centro">¿Eres cliente nuevo? <Link to="/registro">Crea tu cuenta</Link></p>
         <p className="centro">
           ¿Aún no verificas tu cuenta?{" "}

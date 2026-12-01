@@ -26,7 +26,12 @@ api.interceptors.response.use(
   (r) => r,
   async (err) => {
     const original = err.config;
-    const esAuth = original?.url?.startsWith("/auth/");
+    const esAuth =
+      original?.url?.startsWith("/auth/") &&
+      ![
+        "/auth/me/",
+        "/auth/solicitar-verificacion/"
+      ].includes(original?.url);
     if (err.response?.status === 401 && !original._reintento && !esAuth && tokens.refresh) {
       original._reintento = true;
       try {
