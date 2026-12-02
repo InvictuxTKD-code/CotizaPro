@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import {
   ArcElement,
   BarElement,
+  BarController,
   CategoryScale,
   Chart as ChartJS,
+  DoughnutController,
   Legend,
   LinearScale,
+  LineController,
   LineElement,
   PointElement,
   Tooltip
@@ -21,9 +24,12 @@ import { clp, fechaHora, num } from "../util.js";
 ChartJS.register(
   ArcElement,
   BarElement,
+  BarController,
   CategoryScale,
+  DoughnutController,
   Legend,
   LinearScale,
+  LineController,
   LineElement,
   PointElement,
   Tooltip
