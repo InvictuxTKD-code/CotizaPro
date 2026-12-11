@@ -5,40 +5,43 @@ import { Link } from "react-router-dom";
 import { api, mensajesDeError } from "../api";
 import { useAuth } from "../auth.jsx";
 import { Campo, Errores } from "../components/ui.jsx";
+import { formatearRut, rutValido } from "../util.js";
 
 export default function Registro() {
-  const [f, setF] = useState({
-    tipo: "PARTICULAR",
-    nombre: "",
-    nombre_razon_social: "",
-    rut: "",
-    telefono: "",
-    correo: "",
-    password: ""
-  });
-
+  const nav = useNavigate();
+  const { entrar } = useAuth();
+  const [f, setF] = useState({ tipo: "PARTICULAR", nombre: "", razon: "", rut: "", telefono: "", correo: "", password: "", acepta: false });
+  const [verClave, setVerClave] = useState(false);
+  const [rutTocado, setRutTocado] = useState(false);
   const [errores, setErrores] = useState([]);
   const [cargando, setCargando] = useState(false);
-  const [registrado, setRegistrado] = useState(false);
-
-  const set = (k) => (e) =>
-    setF({ ...f, [k]: e.target.value });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const empresa = f.tipo === "CONSTRUCTORA";
+  const rutOk = rutValido(f.rut);
 
   const enviar = async (e) => {
     e.preventDefault();
     setErrores([]);
+    if (!rutOk) { setRutTocado(true); setErrores(["Revisa el RUT: no es válido."]); return; }
     setCargando(true);
 
     try {
-      await api.post("/auth/registro/", f);
-      setF((actual) => ({ ...actual, password: "" }));
-      setRegistrado(true);
-    } catch (err) {
-      setErrores(mensajesDeError(err));
-    } finally {
-      setCargando(false);
-    }
+      await api.post("/auth/registro/", {
+        tipo: f.tipo, nombre: f.nombre.trim(), nombre_razon_social: (empresa ? f.razon : f.nombre).trim(),
+        rut: f.rut, telefono: f.telefono.trim(), correo: f.correo.trim(), password: f.password, acepta_tratamiento_datos: f.acepta,
+      });
+      await entrar(f.correo.trim(), f.password);
+      nav("/nueva");
+    } catch (err) { setErrores(mensajesDeError(err)); }
+    finally { setCargando(false); }
   };
+
+  const Tipo = ({ valor, titulo, texto }) => (
+    <label className={`opcion ${f.tipo === valor ? "sel" : ""}`}>
+      <input type="radio" name="tipo" checked={f.tipo === valor} onChange={() => setF({ ...f, tipo: valor })} />
+      <span><strong>{titulo}</strong><small>{texto}</small></span>
+    </label>
+  );
 
   return (
     <div className="login-pagina">

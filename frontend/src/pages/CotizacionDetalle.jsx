@@ -303,13 +303,13 @@ export default function CotizacionDetalle() {
         <h2 className="pad">Detalle de los trabajos</h2>
         {c.detalles.length === 0 ? <p className="vacio">{c.requiere_medicion ? "Pendiente de medición en terreno: un supervisor cargará las medidas." : "Sin ítems."}</p> : (
           <div className="tabla-wrap"><table>
-            <thead><tr><th>#</th><th>Trabajo</th><th>Un.</th><th className="der">Cantidad</th><th className="der">P. unitario</th><th className="der">Subtotal</th>{esStaff && vendida && <th className="der">Material estimado</th>}</tr></thead>
+            <thead><tr><th>#</th><th>Trabajo</th><th>Unidad de medida</th><th className="der">Cantidad de metros</th><th className="der">Precio por metro</th><th className="der">Subtotal</th>{esStaff && vendida && <th className="der">Material estimado</th>}</tr></thead>
             <tbody>
               {c.detalles.map((d, i) => (
                 <tr key={d.id}>
                   <td>{i + 1}</td>
                   <td>{d.acabado}<small className="sub">{d.descripcion}</small></td>
-                  <td>{d.unidad === "ML" ? "ml" : "m²"}</td>
+                  <td>{d.unidad === "ML" ? "Metro lineal (ml)" : "Metro cuadrado (m²)"}</td>
                   <td className="der">{num(d.cantidad)}</td>
                   <td className="der">{clp(d.precio_unitario)}</td>
                   <td className="der">{clp(d.subtotal)}</td>
@@ -321,9 +321,15 @@ export default function CotizacionDetalle() {
         )}
         {c.calculada && (
           <div className="totales">
-            {c.iva > 0 && <><div><span>Neto</span><span>{clp(c.neto)}</span></div><div><span>IVA</span><span>{clp(c.iva)}</span></div></>}
-            <div className="total"><span>{c.iva > 0 ? "Total" : "Total neto"}</span><span>{clp(c.total)}</span></div>
-            {!(c.iva > 0) && <small>Valores netos, no incluyen IVA.</small>}
+            {c.iva > 0 && <><div><span>Neto</span><span>{clp(c.neto)}</span></div><div><span>IVA ({Math.round((c.iva * 100) / c.neto)} %)</span><span>{clp(c.iva)}</span></div></>}
+            <div className="total"><span>{c.iva > 0 ? "Total estimado (con IVA)" : "Total estimado (neto)"}</span><span>{clp(c.total)}</span></div>
+            {c.iva > 0 ? <small>El total incluye IVA.</small> : <small>Valores netos, no incluyen IVA.</small>}
+          </div>
+        )}
+        {c.calculada && (
+          <div className="alerta info condiciones">
+            <strong>Este total es una estimación referencial, no un precio definitivo.</strong>
+            <span> Puede variar según las condiciones del lugar de la obra, la verificación de las medidas en terreno y otras condiciones del proyecto. El valor final se confirma con M y C tras la medición.</span>
           </div>
         )}
       </section>

@@ -1,0 +1,3 @@
+A) Dos cotizaciones, stock para una (30 repeticiones): resultados (códigos HTTP ordenados) -> {(200, 409): 30}; stock negativo: 0
+B) Misma cotización aprobada por ambos (30 repeticiones): {(200, 400): 30}; descuento aplicado una sola vez en todas
+Movimientos de inventario de tipo SALIDA registrados en B por cotización (todas): 1

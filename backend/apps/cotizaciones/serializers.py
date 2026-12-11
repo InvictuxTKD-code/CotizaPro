@@ -119,7 +119,7 @@ class CotizacionListaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cotizacion
         fields = ["id", "cliente", "cliente_nombre", "nombre_obra", "ciudad", "estado", "origen_materiales",
-                  "requiere_medicion", "calculada", "total", "fecha_solicitud"]
+                  "requiere_medicion", "calculada", "iva", "total", "fecha_solicitud"]
 
 
 class CotizacionDetalleSerializer(CotizacionListaSerializer):

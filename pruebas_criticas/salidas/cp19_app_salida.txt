@@ -1,0 +1,4 @@
+login administrador: 200
+listado de cotizaciones: 200 | registros visibles: 477
+detalle: 200 | total: 450000.0
+PDF: 200 b'%PDF'

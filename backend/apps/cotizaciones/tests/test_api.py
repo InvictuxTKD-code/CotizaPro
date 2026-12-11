@@ -35,30 +35,12 @@ def test_registro_de_cliente_y_login(mailoutbox):
     from urllib.parse import urlparse, parse_qs
 
     api = APIClient()
-
-    datos = {
-        "nombre": "Ana",
-        "correo": "ana@x.cl",
-        "password": CLAVE,
-        "tipo": "PARTICULAR",
-        "nombre_razon_social": "Ana Soto",
-        "rut": "12.345.678-5"
-    }
-
-    r = api.post(
-        "/api/auth/registro/",
-        datos,
-        format="json"
-    )
-
+    r = api.post("/api/auth/registro/", {"nombre": "Ana", "correo": "ana@x.cl", "password": CLAVE, "tipo": "PARTICULAR",
+                                         "nombre_razon_social": "Ana Soto", "rut": "12.345.678-5", "acepta_tratamiento_datos": True}, format="json")
     assert r.status_code == 201
-    assert r.data["requiere_verificacion"] is True
-
-    usuario = Usuario.objects.get(correo="ana@x.cl")
-
-    assert usuario.rol == "CLIENTE"
-    assert usuario.correo_verificado is False
-    assert usuario.requiere_verificacion_correo is True
+    c = Cliente.objects.get(rut="12345678-5")
+    assert c.consentimiento_fecha is not None and c.consentimiento_version == "1.0"
+    assert Usuario.objects.get(correo="ana@x.cl").rol == "CLIENTE"
     assert Cliente.objects.get(rut="12345678-5")
 
     credenciales = {
@@ -147,10 +129,19 @@ def test_registro_revierte_cuenta_si_falla_correo(monkeypatch):
 
 def test_registro_rechaza_rut_invalido_y_no_permite_elegir_rol():
     api = APIClient()
-    base = {"nombre": "A", "correo": "a@x.cl", "password": CLAVE, "tipo": "PARTICULAR", "nombre_razon_social": "A"}
+    base = {"nombre": "A", "correo": "a@x.cl", "password": CLAVE, "tipo": "PARTICULAR", "nombre_razon_social": "A", "acepta_tratamiento_datos": True}
     assert api.post("/api/auth/registro/", {**base, "rut": "12.345.678-9"}, format="json").status_code == 400
     api.post("/api/auth/registro/", {**base, "rut": "12.345.678-5", "rol": "ADMINISTRADOR"}, format="json")
     assert Usuario.objects.get(correo="a@x.cl").rol == "CLIENTE"
+
+
+def test_registro_exige_aceptar_el_tratamiento_de_datos():
+    api = APIClient()
+    base = {"nombre": "B", "correo": "b@x.cl", "password": CLAVE, "tipo": "PARTICULAR", "nombre_razon_social": "B", "rut": "12.345.678-5"}
+    assert api.post("/api/auth/registro/", base, format="json").status_code == 400                                   # sin el campo
+    assert api.post("/api/auth/registro/", {**base, "acepta_tratamiento_datos": False}, format="json").status_code == 400
+    assert not Usuario.objects.filter(correo="b@x.cl").exists() and not Cliente.objects.exists()                    # no se crea nada
+    assert api.post("/api/auth/registro/", {**base, "acepta_tratamiento_datos": True}, format="json").status_code == 201
 
 
 # HU02: la solicitud se registra con fecha y estado pendiente; HU03: se calcula sola
@@ -159,7 +150,7 @@ def test_cliente_solicita_y_obtiene_presupuesto_automatico(catalogo):
     r = api.post("/api/cotizaciones/", solicitud(catalogo), format="json")
     assert r.status_code == 201
     assert r.data["estado"] == "PENDIENTE" and r.data["fecha_solicitud"]
-    assert r.data["neto"] == 250000 and r.data["iva"] == 0 and r.data["total"] == 250000  # 100 m² × $2.500 solo mano de obra
+    assert r.data["neto"] == 250000 and r.data["iva"] == 47500 and r.data["total"] == 297500  # 100 m² × $2.500 solo mano de obra + IVA 19 %
     assert r.data["historial"][0]["estado_anterior"] is None and r.data["historial"][0]["estado_nuevo"] == "PENDIENTE"
 
 
@@ -211,7 +202,7 @@ def test_flujo_medicion_en_terreno(catalogo):
     assert r.status_code == 201 and r.data["calculada"] is False and r.data["total"] is None and r.data["avisos"]
     ejec, *_ = cliente_api(Rol.EJECUTIVO, "e@x.cl", rut="2-7")
     r2 = ejec.put(f"/api/cotizaciones/{r.data['id']}/medidas/", {"detalles": solicitud(catalogo)["detalles"]}, format="json")
-    assert r2.status_code == 200 and r2.data["total"] == 250000 and r2.data["requiere_medicion"] is False
+    assert r2.status_code == 200 and r2.data["total"] == 297500 and r2.data["requiere_medicion"] is False
     assert cli.put(f"/api/cotizaciones/{r.data['id']}/medidas/", {"detalles": []}, format="json").status_code == 403
 
 

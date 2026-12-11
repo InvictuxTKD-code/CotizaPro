@@ -26,6 +26,8 @@ MSG_DERIVAR = ("Entendido. Voy a derivar tu consulta a un Supervisor de M y C pa
                "Si quieres, déjanos un correo o teléfono para poder responderte.")
 MSG_FUERA = ("Esa consulta excede lo que puedo resolver por aquí, así que la derivo a un Supervisor de M y C para que te contacte. "
              "Puedes dejarnos un correo o teléfono.")
+MSG_VARIA = ("El total del presupuesto es una estimación referencial, no un precio definitivo. Puede variar según las condiciones del lugar de la obra, "
+             "la verificación de las medidas en terreno y otras condiciones del proyecto. El valor final lo confirma M y C tras la medición.")
 MSG_SALUDO = "¡Hola! Soy el asistente de M y C Revestimientos y Pinturas. Puedo resolver dudas sobre cómo cotizar, los servicios y el proceso. ¿En qué te ayudo?"
 
 # --- Reglas previas al modelo -------------------------------------------------------------------
@@ -34,6 +36,7 @@ def _norm(t):
 
 
 RE_PRECIO = re.compile(r"\b(precio|precios|cuanto (cuesta|cobran|sale|vale|seria|es)|cuanto me (sale|cobran|costaria)|valor|tarifa|cotiza(me|r)? (esto|el|la)? ?precio|calcul[ao]|calcular|descuento|rebaja|presupuesto de|cambia(r)? (el )?precio|modifica(r)? (el )?(precio|valor)|total)\b")
+RE_VARIA = re.compile(r"(definitiv|variar|puede cambiar|es final|se mantiene|queda firme|sujeto a)")
 RE_HUMANO = re.compile(r"\b(persona|humano|ejecutivo|supervisor|vendedor|asesor|llamar|llamen|telefono|reclamo|reclamar|queja|hablar con|contactar|urgente)\b")
 RE_SALUDO = re.compile(r"^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|ola)\b[\s!.¡]*$")
 RE_DINERO = re.compile(r"(\$\s?\d|\d[\d.,]*\s?(pesos|clp|uf|usd|dolares|mil pesos)|\b(clp|uf)\s?\d)", re.I)
@@ -63,9 +66,9 @@ def _faq():
         (("que servicios", "que trabajos", "que hacen", "que ofrecen", "tipos de trabajo", "que cotizan", "que pintan"),
          f"Estos son los trabajos que cotizamos: {trabajos}.", None),
         (("pdf", "descargar el presupuesto", "descargo el presupuesto", "documento del presupuesto"),
-         "Cuando tu cotización ya está calculada, puedes descargar el presupuesto en PDF desde «Mis cotizaciones». Allí se detalla cada trabajo y el total neto.", None),
+         "Cuando tu cotización ya está calculada, puedes descargar el presupuesto en PDF desde «Mis cotizaciones». Allí se detalla cada trabajo y un total estimado (neto).", None),
         (("iva", "impuesto", "neto"),
-         "Los presupuestos de M y C se informan en valores netos; el IVA lo considera la empresa que recibe la cotización.", None),
+         "Los presupuestos muestran el valor neto, el IVA (19 %) y el total estimado con IVA incluido.", None),
         (("vigencia", "valida", "cuanto dura", "caduca"),
          "El presupuesto en PDF indica 30 días de vigencia.", None),
         (("estado de mi cotizacion", "mi cotizacion esta", "cotizacion pendiente", "cotizacion aprobada", "seguimiento de mi"),
@@ -111,14 +114,8 @@ INFORMACIÓN AUTORIZADA
 - Pasos para cotizar: registrarse o iniciar sesión → «Nueva cotización» → datos de la obra → elegir si los materiales los pone M y C o la obra → agregar trabajos con sus m² o metros lineales → enviar. El sistema calcula el presupuesto; se descarga en PDF cuando está calculado.
 - Si los materiales los pone M y C, el valor por m² incluye materiales (obra vendida). Si los pone el cliente, se cotiza solo mano de obra.
 - Si el cliente no tiene medidas, puede marcar «No tengo las medidas»; un Supervisor coordina la medición.
-- Los presupuestos se informan en valores netos y normalmente tienen 30 días de vigencia.
-- Estados de cotización: Pendiente, Aprobada, Rechazada y Anulada.
-- Solo un administrador puede anular una cotización aprobada.
-- Una cotización anulada conserva su historial, pero su PDF no tiene validez comercial.
-- Las nuevas cuentas de clientes deben verificar su correo electrónico.
-- Los usuarios antiguos pueden verificar su correo desde Mi cuenta.
-- La recuperación de contraseña se realiza mediante un enlace temporal enviado al correo previamente verificado.
-- Nunca solicites contraseñas, códigos de verificación ni enlaces de recuperación.
+- Los presupuestos muestran el valor neto, el IVA y el total con IVA incluido. El total es una estimación referencial, no un precio definitivo: puede variar según las condiciones del lugar de la obra, la verificación de las medidas en terreno y otras condiciones; el valor final lo confirma M y C tras la medición. Tienen 30 días de vigencia. Estados: Pendiente, Aprobada, Rechazada.
+- Trabajos que se cotizan: {trabajos}.
 """
 
 
@@ -138,7 +135,9 @@ def procesar_mensaje(conv, texto, proveedor=None):
     proveedor = proveedor or obtener_proveedor()
     derivada, accion, origen = False, None, "reglas"
 
-    if RE_PRECIO.search(t):  # CP-12: no calcula ni cambia precios
+    if RE_VARIA.search(t):  # explica que el total es estimado (sin cifras)
+        resp = MSG_VARIA
+    elif RE_PRECIO.search(t):  # CP-12: no calcula ni cambia precios
         resp, accion = MSG_PRECIOS, "ir_cotizador"
     elif RE_HUMANO.search(t):
         resp, derivada = MSG_DERIVAR, True

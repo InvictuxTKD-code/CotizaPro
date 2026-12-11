@@ -1,0 +1,1 @@
+25 consultas | promedio 40 ms | máximo 282 ms | meta < 5 s: cumple

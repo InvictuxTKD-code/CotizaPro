@@ -52,6 +52,12 @@ def test_cp12_no_calcula_ni_cambia_precios(mundo, usar):
     assert p.recibido is None  # ni siquiera se consulta al modelo
 
 
+def test_explica_que_el_total_es_estimado_sin_dar_cifras(mundo, usar):
+    p = usar("no debería usarse")
+    r = hablar(APIClient(), "¿El precio del presupuesto es definitivo o puede variar?")
+    assert "estimación referencial" in r["respuesta"] and not r["derivada"] and p.recibido is None
+
+
 def test_modelo_que_responde_con_montos_se_descarta(mundo, usar):
     usar("Pintar eso saldría unos $450.000 aproximadamente.")
     r = hablar(APIClient(), "¿pintan fachadas con andamio colgante?")

@@ -129,9 +129,9 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 # --- Parámetros del motor de cálculo (HU03). Ajustables sin tocar código. ---
-# M y C cotiza en valores NETOS: el IVA lo considera la empresa que recibe la cotización.
-# Poner IVA_PORCENTAJE=19 en .env para que el sistema lo calcule y lo muestre.
-IVA_PORCENTAJE = int(os.getenv("IVA_PORCENTAJE", "0"))
+# Todos los presupuestos muestran Neto + IVA + Total (clientes particulares y empresas).
+# IVA vigente en Chile: 19 %. Se puede cambiar con IVA_PORCENTAJE en el .env.
+IVA_PORCENTAJE = int(os.getenv("IVA_PORCENTAJE", "19"))
 # Cuánto rinde la pintura según la superficie: más lisa rinde más, más rugosa rinde menos.
 # SUPUESTO inicial: validar con Don Manuel.
 FACTOR_TEXTURA = {"LISA": "1.10", "NORMAL": "1.00", "RUGOSA": "0.85"}
@@ -162,6 +162,9 @@ CHAT_MODELO = os.getenv(
 CHAT_TIMEOUT_SEGUNDOS = float(
     os.getenv("CHAT_TIMEOUT_SEGUNDOS", "8")
 )
+# Versión vigente de la política de privacidad (se registra junto al consentimiento de cada cliente)
+POLITICA_PRIVACIDAD_VERSION = "1.0"
+
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend"

@@ -49,3 +49,17 @@ Cuentas demo (clave `Demo12345!`): `admin@cotizapro.cl`, `supervisor@cotizapro.c
 - Django rechaza pedir/calcular precios *antes* de consultar al modelo, anonimiza RUT/correo/teléfono y descarta respuestas del modelo que traigan montos de dinero.
 - Consultas derivadas: pestaña **Consultas** (personal). KPI-05 y KPI-06 se ven en el Dashboard.
 - Usuarios: el administrador puede **desactivar** o **eliminar** (solo sin historial; con historial se desactiva).
+
+
+## Trabajo en equipo (Git)
+- Rama estable: `main`. Cada persona trabaja en su rama (`git checkout -b feature/nombre`), sube con `git push -u origin feature/nombre` y abre un *Pull Request* para que otro lo revise antes de unir a `main`.
+- Nunca subir `.env`, claves (`ANTHROPIC_API_KEY`), bases de datos locales ni `node_modules` (ya están en `.gitignore`). Copiar `.env.example` a `.env` y completar.
+- Antes de subir cambios del backend: `cd backend && pytest -q` debe terminar en verde.
+- Los datos de `cargar_demo` y `cargar_historial_demo` son ficticios.
+
+
+## Página de bienvenida y privacidad
+- Landing pública en `/inicio` (Quiénes somos, trabajos, obras, cómo cotizar, footer con Ingresar / Crear cuenta / Cotizar).
+- Los textos se editan en `frontend/src/contenido.js` (son un borrador a validar con la empresa). Datos de contacto: completar `EMPRESA.correo/telefono/direccion`.
+- Fotos y videos de obras: copiar las imágenes a `frontend/public/obras/` y agregarlas a `OBRAS` en `contenido.js` (hay instrucciones en el archivo).
+- El registro exige aceptar el tratamiento de datos personales; se guarda fecha y versión (`POLITICA_PRIVACIDAD_VERSION`). La política está en `/privacidad`.

@@ -41,11 +41,11 @@ def test_presupuesto_cod_011_coincide_con_excel():
     cot = Cotizacion(origen_materiales="EMPRESA")
     r = calcular_presupuesto(cot, [Det(acabado(n, u, p), c) for n, u, p, c in casos])
     assert r.neto == D(66_357_000)  # SUM de la planilla Excel
-    assert r.iva == 0 and r.total == D(66_357_000)  # M y C cotiza neto: el IVA lo ve la empresa receptora
+    assert r.iva == D(12_607_830) and r.total == D(78_964_830)  # IVA 19 % sobre el neto de la planilla
 
 
-def test_iva_opcional_se_puede_activar(settings):
-    settings.IVA_PORCENTAJE = 19
+def test_iva_por_defecto_19_y_se_puede_cambiar(settings):
+    assert settings.IVA_PORCENTAJE == 19
     r = calcular_presupuesto(Cotizacion(origen_materiales="EMPRESA"), [Det(acabado("X", "M2", 1000), 100)])
     assert (r.neto, r.iva, r.total) == (D(100_000), D(19_000), D(119_000))
 

@@ -62,6 +62,7 @@ export default function Login() {
             Reenviar correo
           </Link>
         </p>
+        <p className="centro"><Link to="/inicio">← Volver al inicio</Link></p>
       </form>
     </div>
   );
