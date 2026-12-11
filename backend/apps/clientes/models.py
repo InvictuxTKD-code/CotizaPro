@@ -17,6 +17,9 @@ class Cliente(models.Model):
     rut = models.CharField(max_length=12, unique=True, validators=[validar_rut])
     telefono = models.CharField(max_length=20, blank=True, null=True)
     correo_contacto = models.EmailField(max_length=150)
+    # Consentimiento para el tratamiento de datos personales (se guarda cuándo y bajo qué versión de la política)
+    consentimiento_fecha = models.DateTimeField(null=True, blank=True)
+    consentimiento_version = models.CharField(max_length=10, blank=True, default="")
 
     class Meta:
         db_table = "cliente"

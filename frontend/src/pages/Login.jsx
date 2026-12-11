@@ -35,6 +35,7 @@ export default function Login() {
         <Campo etiqueta="Contraseña"><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></Campo>
         <button className="btn" disabled={cargando}>{cargando ? "Ingresando…" : "Ingresar"}</button>
         <p className="centro">¿Eres cliente nuevo? <Link to="/registro">Crea tu cuenta</Link></p>
+        <p className="centro"><Link to="/inicio">← Volver al inicio</Link></p>
       </form>
     </div>
   );

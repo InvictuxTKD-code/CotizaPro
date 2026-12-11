@@ -1,0 +1,9 @@
+== Respaldo (pg_dump, formato custom) ==
+Tamaño del respaldo: 105895 bytes | tiempo de respaldo: 0.09 s
+== Restauración en servidor limpio ==
+Tiempo de restauración: 0.15 s
+== Integridad: filas por tabla (origen vs restaurado) ==
+IDÉNTICO: 22 tablas, 2828 filas en total
+Totales (suma de cotizaciones y stock) origen / restaurado:
+209790000|14.00|60
+209790000|14.00|60

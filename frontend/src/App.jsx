@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
 import Login from "./pages/Login.jsx";
@@ -10,11 +10,14 @@ import Inventario from "./pages/Inventario.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Consultas from "./pages/Consultas.jsx";
 import Catalogo from "./pages/Catalogo.jsx";
+import Landing from "./pages/Landing.jsx";
+import Privacidad from "./pages/Privacidad.jsx";
 import Usuarios from "./pages/Usuarios.jsx";
 
 function Protegida({ roles }) {
   const { usuario } = useAuth();
-  if (!usuario) return <Navigate to="/login" replace />;
+  const { pathname } = useLocation();
+  if (!usuario) return <Navigate to={pathname === "/" ? "/inicio" : "/login"} replace />;
   if (roles && !roles.includes(usuario.rol)) return <Navigate to="/" replace />;
   return <Outlet />;
 }
@@ -23,6 +26,8 @@ export default function App() {
   const { usuario } = useAuth();
   return (
     <Routes>
+      <Route path="/inicio" element={<Landing />} />
+      <Route path="/privacidad" element={<Privacidad />} />
       <Route path="/login" element={usuario ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/registro" element={usuario ? <Navigate to="/" replace /> : <Registro />} />
       <Route element={<Protegida />}>

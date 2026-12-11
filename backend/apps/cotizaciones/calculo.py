@@ -12,7 +12,7 @@ Reglas (según planillas de M y C y entrevistas con Don Manuel):
         galones      = ceil(cantidad ÷ m² por galón)       (100 ÷ 17 = 5,88 → 6)
     ajustado por la textura (lisa rinde más, rugosa menos).
     Rodillos y brochas: 1 de cada uno por pintor, se renuevan cada 2 semanas.
-  * Neto = suma de subtotales. El IVA es opcional (parámetro IVA_PORCENTAJE; por defecto 0).
+  * Neto = suma de subtotales. El IVA se calcula con el parámetro IVA_PORCENTAJE (por defecto 19 %); Total = Neto + IVA.
 """
 from dataclasses import dataclass, field
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal

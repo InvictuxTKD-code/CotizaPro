@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api, mensajesDeError } from "../api";
 import { useAuth } from "../auth.jsx";
 
@@ -75,6 +75,7 @@ export default function ChatWidget() {
             {error && <div className="alerta error">{error}</div>}
             <div ref={fin} />
           </div>
+          <small className="chat-aviso">No escribas datos personales en el chat. <Link to="/privacidad" target="_blank" rel="noopener">Privacidad</Link></small>
           {msgs.length === 0 && <div className="chat-sugerencias">{SUGERENCIAS.map((s) => <button key={s} type="button" onClick={() => enviar(s)}>{s}</button>)}</div>}
           <form className="chat-entrada" onSubmit={(e) => { e.preventDefault(); enviar(); }}>
             <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe tu consulta…" maxLength={600} aria-label="Mensaje" />

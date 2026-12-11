@@ -44,7 +44,7 @@ export default function Cotizaciones() {
       <div className="tarjeta sin-padding">
         <div className="tabla-wrap">
           <table>
-            <thead><tr><th>N°</th><th>Fecha</th>{esStaff && <th>Cliente</th>}<th>Obra</th><th>Alcance</th><th className="der">Total neto</th><th>Estado</th><th>PDF</th></tr></thead>
+            <thead><tr><th>N°</th><th>Fecha</th>{esStaff && <th>Cliente</th>}<th>Obra</th><th>Alcance</th><th className="der">Total estimado</th><th>Estado</th><th>PDF</th></tr></thead>
             <tbody>
               {datos === null && <tr><td colSpan={8} className="vacio">Cargando…</td></tr>}
               {datos?.length === 0 && <tr><td colSpan={8} className="vacio">No hay cotizaciones con esos filtros.</td></tr>}
@@ -55,7 +55,7 @@ export default function Cotizaciones() {
                   {esStaff && <td>{c.cliente_nombre}</td>}
                   <td>{c.nombre_obra}<small className="sub">{c.ciudad}</small></td>
                   <td>{c.origen_materiales === "EMPRESA" ? "Obra vendida" : "Solo mano de obra"}</td>
-                  <td className="der">{c.calculada ? clp(c.total) : <em className="suave">{c.requiere_medicion ? "Falta medir" : "Sin calcular"}</em>}</td>
+                  <td className="der">{c.calculada ? <>{clp(c.total)}<small className="sub">{c.iva > 0 ? "IVA incluido" : "neto"}</small></> : <em className="suave">{c.requiere_medicion ? "Falta medir" : "Sin calcular"}</em>}</td>
                   <td><Estado valor={c.estado} /></td>
                   <td>{c.calculada
                     ? <button className="btn sec peq" onClick={() => descargarPdf(c.id).catch((e) => setErrores(mensajesDeError(e)))}>⬇ PDF</button>

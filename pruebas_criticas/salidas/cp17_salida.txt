@@ -1,0 +1,10 @@
+Usuarios simultáneos: 25 | rondas por usuario: 5 | duración total: 9.34 s
+Operación     N  Prom (ms)  Mediana     P95     Máx
+login        25       1562     1627    2505    2632
+listar      125        511      395    1485    2257
+crear       125        247      249     310     345
+detalle     125        258      229     519     614
+pdf         125        462      454     695     798
+Solicitudes totales: 525 | errores: 0 []
+API (sin PDF): máximo 2632 ms; 369/400 bajo 1 s
+Throughput: 56.2 solicitudes/s

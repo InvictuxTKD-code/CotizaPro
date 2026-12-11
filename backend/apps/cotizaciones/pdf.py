@@ -60,17 +60,18 @@ def generar_pdf(cot) -> bytes:
     f.append(Paragraph(f"<b>{cot.nombre_obra}</b><br/>{cot.direccion_obra}, {cot.ciudad}<br/>"
                        f"Alcance: {'obra vendida, incluye materiales e insumos' if cot.origen_materiales == 'EMPRESA' else 'solo mano de obra, materiales a cargo del cliente'}", peq))
 
-    f.append(Paragraph("Descripción de los trabajos", sec))
-    filas = [["Ítem", "Descripción", "Un.", "Cantidad", "P. unitario", "Total"]]
+    f.append(Paragraph("Detalle de los trabajos", sec))
+    UNIDAD = {"M2": "Metro cuadrado", "ML": "Metro lineal"}
+    filas = [["Ítem", "Trabajo", "Unidad de\nmedida", "Cantidad\nde metros", "Precio\npor metro", "Subtotal"]]
     for i, d in enumerate(cot.detalles.all(), 1):
         desc = d.tipo_acabado.nombre + (f" — {d.descripcion}" if d.descripcion else "")
-        filas.append([i, Paragraph(desc, peq), d.unidad.lower(), num(d.cantidad), clp(d.precio_unitario), clp(d.costo_mano_obra)])
+        filas.append([i, Paragraph(desc, peq), UNIDAD.get(d.unidad, d.unidad), num(d.cantidad), clp(d.precio_unitario), clp(d.costo_mano_obra)])
     n_trab = len(filas) - 1
 
-    t = Table(filas, colWidths=[1.1 * cm, 7 * cm, 1.3 * cm, 2.3 * cm, 2.6 * cm, 2.7 * cm], repeatRows=1)
+    t = Table(filas, colWidths=[1.1 * cm, 6 * cm, 2.9 * cm, 2.3 * cm, 2.3 * cm, 2.4 * cm], repeatRows=1)
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), azul), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"), ("FONTSIZE", (0, 0), (-1, -1), 9),
-                           ("ALIGN", (3, 0), (-1, -1), "RIGHT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                           ("ALIGN", (3, 0), (-1, -1), "RIGHT"), ("ALIGN", (2, 0), (2, 0), "LEFT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F5F7FA")]),
                            ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#C9D1DB")),
                            ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
@@ -78,10 +79,11 @@ def generar_pdf(cot) -> bytes:
     f.append(Spacer(1, 10))
 
     if cot.iva:
-        filas_tot = [["Neto", clp(cot.neto)], ["IVA", clp(cot.iva)], ["TOTAL", clp(cot.total)]]
+        pct = round(cot.iva * 100 / cot.neto) if cot.neto else 19
+        filas_tot = [["Neto", clp(cot.neto)], [f"IVA ({pct} %)", clp(cot.iva)], ["TOTAL ESTIMADO (con IVA)", clp(cot.total)]]
     else:
-        filas_tot = [["TOTAL NETO", clp(cot.neto)]]
-    tot = Table(filas_tot, colWidths=[3.4 * cm, 3.4 * cm], hAlign="RIGHT")
+        filas_tot = [["TOTAL ESTIMADO (NETO)", clp(cot.neto)]]
+    tot = Table(filas_tot, colWidths=[6 * cm, 3.4 * cm], hAlign="RIGHT")
     ult = len(filas_tot) - 1
     tot.setStyle(TableStyle([("ALIGN", (1, 0), (1, -1), "RIGHT"), ("FONTNAME", (0, ult), (-1, ult), "Helvetica-Bold"),
                              ("FONTSIZE", (0, ult), (-1, ult), 12), ("LINEABOVE", (0, ult), (-1, ult), 1.5, dorado)]))
@@ -90,6 +92,14 @@ def generar_pdf(cot) -> bytes:
         f.append(Paragraph("Observaciones", sec))
         f.append(Paragraph(cot.observaciones.replace("\n", "<br/>"), peq))
     f.append(Spacer(1, 14))
-    f.append(Paragraph("Valores en pesos chilenos" + (", netos: no incluyen IVA." if not cot.iva else ".") + " Presupuesto sujeto a verificación de medidas en terreno.", peq))
+    f.append(Paragraph("Condiciones del valor estimado", sec))
+    for linea in (
+        "El total es una <b>estimación referencial</b> y no constituye un precio definitivo.",
+        "Puede variar según las condiciones del lugar de la obra (acceso, altura, estado de las superficies), la verificación de las medidas en terreno y otras condiciones del proyecto.",
+        "El valor final se confirma con M y C una vez realizada la medición y acordadas las condiciones de la obra.",
+        "Valores en pesos chilenos. " + ("El total incluye IVA." if cot.iva else "Valores netos: no incluyen IVA."),
+        f"Esta estimación tiene una vigencia de {VIGENCIA_DIAS} días desde su fecha de emisión.",
+    ):
+        f.append(Paragraph("• " + linea, peq))
     doc.build(f)
     return buf.getvalue()
