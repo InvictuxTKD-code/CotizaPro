@@ -12,6 +12,7 @@ export default function Layout() {
         <div className="marca"><span className="placa"><img src="/logo.png" alt="M y C Pinturas" /></span><div><strong>CotizaPro</strong><small>M y C Revestimientos y Pinturas</small></div></div>
         <nav>
           {esAdmin && <NavLink to="/dashboard">Dashboard</NavLink>}
+          <NavLink to="/mi-correo">Mi cuenta</NavLink>
           <NavLink to="/" end>{esStaff ? "Cotizaciones" : "Mis cotizaciones"}</NavLink>
           {!esStaff && <NavLink to="/nueva">Nueva cotización</NavLink>}
           {esStaff && <NavLink to="/consultas">Consultas</NavLink>}

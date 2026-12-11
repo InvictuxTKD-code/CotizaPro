@@ -1,7 +1,7 @@
-# PostgreSQL + Django (Gunicorn) + Nginx con el frontend React compilado.
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     ports:
       - "127.0.0.1:5434:5432"
     environment:
@@ -11,15 +11,23 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cotizapro}"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
+      timeout: 5s
       retries: 10
 
   backend:
     build: ./backend
+    restart: unless-stopped
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-cotizapro}
+      POSTGRES_USER: ${POSTGRES_USER:-cotizapro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cotizapro}
+      FRONTEND_URL: http://localhost:8080
+      DJANGO_DEBUG: "1"
     depends_on:
       db:
         condition: service_healthy
@@ -30,8 +38,9 @@ services:
     build:
       context: .
       dockerfile: nginx/Dockerfile
+    restart: unless-stopped
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - static:/app/staticfiles:ro
     depends_on:
@@ -40,3 +49,4 @@ services:
 volumes:
   pgdata:
   static:
+  

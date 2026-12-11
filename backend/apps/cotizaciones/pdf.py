@@ -35,6 +35,11 @@ def generar_pdf(cot) -> bytes:
     f = []
 
     fecha = cot.fecha_calculo or cot.fecha_solicitud
+    vigencia = (
+        "Sin vigencia"
+        if cot.estado == "ANULADA"
+        else f"{(fecha + timedelta(days=VIGENCIA_DIAS)):%d/%m/%Y}"
+    )
     datos_empresa = [Paragraph(EMPRESA["nombre"], h1), Paragraph(f"RUT {EMPRESA['rut']} · {EMPRESA['ciudad']}", peq)]
     if LOGO.exists():
         logo = Image(str(LOGO), width=3.2 * cm, height=3.2 * cm * 0.86)  # proporción real del logo (700x602)
@@ -45,13 +50,32 @@ def generar_pdf(cot) -> bytes:
         f.extend(datos_empresa)
     f.append(Spacer(1, 8))
     cab = Table([[f"PRESUPUESTO N° COD-{cot.pk:03d}", f"Fecha: {fecha:%d/%m/%Y}"],
-                 [f"Estado: {cot.get_estado_display()}", f"Vigencia: {(fecha + timedelta(days=VIGENCIA_DIAS)):%d/%m/%Y}"]],
+                 [f"Estado: {cot.get_estado_display()}", f"Vigencia: {vigencia}"]],
                 colWidths=[9.5 * cm, 7.5 * cm])
     cab.setStyle(TableStyle([("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"), ("FONTSIZE", (0, 0), (-1, -1), 10),
                              ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF6")), ("LINEBELOW", (0, 1), (-1, 1), 1.5, dorado), ("ALIGN", (1, 0), (1, -1), "RIGHT"),
                              ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
     f.append(cab)
 
+    if cot.estado == "ANULADA":
+        estilo_anulada = ParagraphStyle(
+            "anulada",
+            parent=est["Normal"],
+            fontSize=15,
+            leading=20,
+            alignment=1,
+            textColor=colors.HexColor("#B91C1C"),
+            backColor=colors.HexColor("#FEE2E2"),
+            borderPadding=10,
+            spaceBefore=10,
+            spaceAfter=10,
+        )
+
+        f.append(Paragraph(
+            "<b>COTIZACIÓN ANULADA</b><br/>"
+            "Documento sin validez comercial.",
+            estilo_anulada
+        ))
     c = cot.cliente
     f.append(Paragraph("Datos del cliente", sec))
     f.append(Paragraph(f"<b>{c.nombre_razon_social}</b> · RUT {c.rut}<br/>{c.correo_contacto}"

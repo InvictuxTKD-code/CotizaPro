@@ -15,6 +15,9 @@ export default function CotizacionDetalle() {
   const [avisos, setAvisos] = useState(state?.avisos ?? []);
   const [ok, setOk] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [anulacion, setAnulacion] = useState(false);
+  const [motivoAnulacion, setMotivoAnulacion] = useState("");
+  const [confirmarDevolucion, setConfirmarDevolucion] = useState(false);
   const [medidas, setMedidas] = useState(null); // null = cerrado
   const [acabados, setAcabados] = useState([]);
   const [alertas, setAlertas] = useState([]);
@@ -64,6 +67,42 @@ export default function CotizacionDetalle() {
     await ejecutar(() => api.post(`/cotizaciones/${id}/rechazar/`, { motivo }), "Cotización rechazada.");
   };
 
+  const anular = async (e) => {
+    e.preventDefault();
+
+    const motivo = motivoAnulacion.trim();
+
+    if (!motivo) {
+      setErrores(["Debes indicar el motivo de anulación."]);
+      return;
+    }
+
+    if (
+      c.origen_materiales === "EMPRESA" &&
+      !confirmarDevolucion
+    ) {
+      setErrores([
+        "Debes confirmar la devolución de los materiales."
+      ]);
+      return;
+    }
+
+    const r = await ejecutar(
+      () => api.post(
+        `/cotizaciones/${id}/anular/`,
+        { motivo }
+      ),
+      "Cotización anulada correctamente."
+    );
+
+    if (r?.data?.estado === "ANULADA") {
+      setAnulacion(false);
+      setMotivoAnulacion("");
+      setConfirmarDevolucion(false);
+      setAlertas([]);
+    }
+  };
+
   if (!c) return <><Errores lista={errores} /><p className="suave">Cargando…</p></>;
   const pendiente = c.estado === "PENDIENTE";
   const vendida = c.origen_materiales === "EMPRESA";
@@ -79,10 +118,107 @@ export default function CotizacionDetalle() {
           {esStaff && pendiente && c.calculada && <button className="btn sec" onClick={() => ejecutar(() => api.post(`/cotizaciones/${id}/calcular/`), "Presupuesto recalculado.")} disabled={ocupado}>Recalcular</button>}
           {esStaff && pendiente && <button className="btn peligro" onClick={rechazar} disabled={ocupado}>Rechazar</button>}
           {esAdmin && pendiente && c.calculada && <button className="btn exito" onClick={aprobar} disabled={ocupado}>Aprobar</button>}
+          {esAdmin && c.estado === "APROBADA" && (
+            <button
+              className="btn peligro"
+              disabled={ocupado || anulacion}
+              onClick={() => {
+                setAnulacion(true);
+                setMotivoAnulacion("");
+                setConfirmarDevolucion(false);
+                setErrores([]);
+                setOk("");
+              }}
+            >
+              Anular cotización
+            </button>
+          )}
         </div>
       </div>
 
       <Errores lista={errores} />
+
+      {anulacion && esAdmin && c.estado === "APROBADA" && (
+        <form className="tarjeta" onSubmit={anular}>
+          <h2>Anular cotización {cod(c.id)}</h2>
+
+          <div className="alerta warn">
+            Esta operación no se puede deshacer.
+            {vendida && (
+              <p>
+                Los materiales descontados durante la
+                aprobación serán devueltos al inventario.
+              </p>
+            )}
+          </div>
+
+          <Campo etiqueta="Motivo de anulación">
+            <textarea
+              value={motivoAnulacion}
+              onChange={(e) =>
+                setMotivoAnulacion(e.target.value)
+              }
+              placeholder="Indica el motivo de anulación..."
+              maxLength={500}
+              rows={4}
+              disabled={ocupado}
+              required
+            />
+          </Campo>
+
+          <small className="suave">
+            {motivoAnulacion.length}/500 caracteres
+          </small>
+
+          {vendida && (
+            <p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={confirmarDevolucion}
+                  onChange={(e) =>
+                    setConfirmarDevolucion(e.target.checked)
+                  }
+                  disabled={ocupado}
+                  required
+                />
+                {" "}Confirmo que los materiales no fueron
+                consumidos y están disponibles para
+                reincorporarse al inventario.
+              </label>
+            </p>
+          )}
+
+          <div className="acciones">
+            <button
+              className="btn peligro"
+              disabled={
+                ocupado ||
+                !motivoAnulacion.trim() ||
+                (vendida && !confirmarDevolucion)
+              }
+            >
+              {ocupado
+                ? "Anulando..."
+                : "Confirmar anulación"}
+            </button>
+
+            <button
+              type="button"
+              className="btn sec"
+              disabled={ocupado}
+              onClick={() => {
+                setAnulacion(false);
+                setMotivoAnulacion("");
+                setConfirmarDevolucion(false);
+              }}
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+
       {!c.calculada && (
         <div className="alerta info">
           <strong>El PDF aún no está disponible.</strong>{" "}
@@ -106,6 +242,27 @@ export default function CotizacionDetalle() {
         </div>
       )}
       {ok && <div className="alerta ok">{ok}</div>}
+      {c.estado === "ANULADA" && (
+        <section className="tarjeta">
+          <h2>Información de anulación</h2>
+
+          <p>
+            <strong>Motivo:</strong>{" "}
+            {c.motivo_anulacion}
+          </p>
+
+          <p>
+            <strong>Fecha:</strong>{" "}
+            {fechaHora(c.fecha_anulacion)}
+          </p>
+
+          <p className="suave">
+            {vendida
+              ? "Se registró la devolución de los materiales al inventario."
+              : "La anulación no afectó el inventario de la empresa."}
+          </p>
+        </section>
+      )}
       <Aviso lista={avisos} />
       {alertas.length > 0 && <div className="alerta warn"><strong>Reposición:</strong> quedaron bajo el mínimo {alertas.map((a) => `${a.nombre} (${num(a.stock_actual)} ${a.unidad})`).join(", ")}. Avisar al bodeguero.</div>}
 

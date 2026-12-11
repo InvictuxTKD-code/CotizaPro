@@ -33,7 +33,7 @@ export default function Cotizaciones() {
       <form className="tarjeta filtros" onSubmit={(e) => { e.preventDefault(); cargar(); }}>
         {esStaff && <label className="campo"><span>Cliente o RUT</span><input value={filtros.cliente} onChange={set("cliente")} placeholder="Buscar…" /></label>}
         <label className="campo"><span>Estado</span>
-          <select value={filtros.estado} onChange={set("estado")}><option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="APROBADA">Aprobada</option><option value="RECHAZADA">Rechazada</option></select>
+          <select value={filtros.estado} onChange={set("estado")}><option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="APROBADA">Aprobada</option><option value="RECHAZADA">Rechazada</option><option value="ANULADA">Anulada</option></select>
         </label>
         <label className="campo"><span>Desde</span><input type="date" value={filtros.desde} onChange={set("desde")} /></label>
         <label className="campo"><span>Hasta</span><input type="date" value={filtros.hasta} onChange={set("hasta")} /></label>

@@ -130,7 +130,7 @@ class CotizacionDetalleSerializer(CotizacionListaSerializer):
     class Meta(CotizacionListaSerializer.Meta):
         fields = CotizacionListaSerializer.Meta.fields + [
             "direccion_obra", "num_pintores", "semanas_obra", "neto", "iva", "fecha_calculo",
-            "observaciones", "detalles", "insumos", "historial"]
+            "observaciones", "detalles", "insumos", "historial", "motivo_anulacion", "fecha_anulacion"]
 
     def to_representation(self, instancia):
         datos = super().to_representation(instancia)
@@ -170,3 +170,10 @@ class MedidasSerializer(serializers.Serializer):
     detalles = DetalleEntradaSerializer(many=True, allow_empty=False)
     num_pintores = serializers.IntegerField(required=False, min_value=0, allow_null=True)
     semanas_obra = serializers.IntegerField(required=False, min_value=1, allow_null=True)
+
+class AnularCotizacionSerializer(serializers.Serializer):
+    motivo = serializers.CharField(
+        max_length=500,
+        allow_blank=False,
+        trim_whitespace=True
+    )

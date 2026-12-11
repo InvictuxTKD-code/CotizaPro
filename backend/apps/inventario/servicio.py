@@ -65,3 +65,33 @@ def descontar_por_aprobacion(cotizacion, usuario, request=None):
     movs = [mover_stock(mid, "SALIDA", c, usuario, cotizacion, f"Aprobación cotización #{cotizacion.pk}", request)
             for mid, c in sorted(req.items())]
     return [m.material for m in movs if m.material.bajo_minimo]  # materiales que quedaron bajo el mínimo
+
+@transaction.atomic
+def devolver_por_anulacion(cotizacion, usuario, request=None):
+    cantidades = defaultdict(Decimal)
+
+    movimientos = MovimientoInventario.objects.filter(
+        cotizacion=cotizacion,
+        tipo=MovimientoInventario.Tipo.SALIDA,
+        observacion=f"Aprobación cotización #{cotizacion.pk}"
+    )
+
+    for movimiento in movimientos:
+        cantidades[movimiento.material_id] += movimiento.cantidad
+
+    devoluciones = []
+
+    for material_id, cantidad in sorted(cantidades.items()):
+        movimiento = mover_stock(
+            material_id=material_id,
+            tipo=MovimientoInventario.Tipo.ENTRADA,
+            cantidad=cantidad,
+            usuario=usuario,
+            cotizacion=cotizacion,
+            observacion=f"Anulación cotización #{cotizacion.pk}",
+            request=request
+        )
+
+        devoluciones.append(movimiento)
+
+    return devoluciones

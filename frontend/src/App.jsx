@@ -3,6 +3,11 @@ import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
 import Login from "./pages/Login.jsx";
 import Registro from "./pages/Registro.jsx";
+import VerificarCorreo from "./pages/VerificarCorreo.jsx";
+import ReenviarCorreo from "./pages/ReenviarCorreo.jsx";
+import RecuperarPassword from "./pages/RecuperarPassword.jsx";
+import RestablecerPassword from "./pages/RestablecerPassword.jsx";
+import MiCorreo from "./pages/MiCorreo.jsx";
 import Cotizaciones from "./pages/Cotizaciones.jsx";
 import NuevaCotizacion from "./pages/NuevaCotizacion.jsx";
 import CotizacionDetalle from "./pages/CotizacionDetalle.jsx";
@@ -30,9 +35,14 @@ export default function App() {
       <Route path="/privacidad" element={<Privacidad />} />
       <Route path="/login" element={usuario ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/registro" element={usuario ? <Navigate to="/" replace /> : <Registro />} />
+      <Route path="/verificar-correo" element={<VerificarCorreo />} />
+      <Route path="/reenviar-correo" element={<ReenviarCorreo />} />
+      <Route path="/recuperar-password" element={<RecuperarPassword />} />
+      <Route path="/restablecer-password" element={<RestablecerPassword />} />
       <Route element={<Protegida />}>
         <Route element={<Layout />}>
           <Route index element={<Cotizaciones />} />
+          <Route path="mi-correo" element={<MiCorreo />} />
           <Route path="cotizaciones/:id" element={<CotizacionDetalle />} />
           <Route element={<Protegida roles={["CLIENTE"]} />}>
             <Route path="nueva" element={<NuevaCotizacion />} />

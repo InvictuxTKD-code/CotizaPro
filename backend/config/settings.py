@@ -105,10 +105,16 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    # Sesión corta: el cierre por inactividad lo refuerza el frontend (HU01, criterio 4).
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("JWT_ACCESS_MINUTES", "15"))),
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        minutes=int(os.getenv("JWT_ACCESS_MINUTES", "15"))
+    ),
     "REFRESH_TOKEN_LIFETIME": timedelta(hours=8),
     "AUTH_HEADER_TYPES": ("Bearer",),
+    "CHECK_REVOKE_TOKEN": True,
+    "REVOKE_TOKEN_CLAIM": "hash_password",
+    "TOKEN_REFRESH_SERIALIZER": (
+        "apps.usuarios.serializers.RefreshSeguroSerializer"
+    ),
 }
 
 CORS_ALLOWED_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
@@ -133,11 +139,53 @@ FACTOR_TEXTURA = {"LISA": "1.10", "NORMAL": "1.00", "RUGOSA": "0.85"}
 INSUMOS_POR_PINTOR = ["Rodillo", "Brocha"]  # categorías del catálogo de materiales
 SEMANAS_VIDA_UTIL_INSUMO = 2
 
-# Asistente virtual (HU05). Sin clave el chat responde con textos predefinidos (contingencia, SLA-03).
-CHAT_PROVEEDOR = os.getenv("CHAT_PROVEEDOR", "claude")  # claude | ninguno
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-CHAT_MODELO = os.getenv("CHAT_MODELO", "claude-haiku-5-5")
-CHAT_TIMEOUT_SEGUNDOS = float(os.getenv("CHAT_TIMEOUT_SEGUNDOS", "8"))
+CHAT_PROVEEDOR = os.getenv(
+    "CHAT_PROVEEDOR", "groq"
+).strip().lower()
 
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+
+MODELOS_CHAT = {
+    "groq": "openai/gpt-oss-20b",
+    "openai": "gpt-4.1-mini",
+    "claude": "claude-haiku-5-5",
+    "ninguno": ""
+}
+
+CHAT_MODELO = os.getenv(
+    "CHAT_MODELO",
+    MODELOS_CHAT.get(CHAT_PROVEEDOR, "")
+)
+
+CHAT_TIMEOUT_SEGUNDOS = float(
+    os.getenv("CHAT_TIMEOUT_SEGUNDOS", "8")
+)
 # Versión vigente de la política de privacidad (se registra junto al consentimiento de cada cliente)
 POLITICA_PRIVACIDAD_VERSION = "1.0"
+
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+)
+
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1") == "1"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_TIMEOUT = 15
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "CotizaPro <no-reply@cotizapro.cl>"
+)
+
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+)
+
+CORREO_VERIFICACION_SEGUNDOS = 3600
+RECUPERACION_PASSWORD_SEGUNDOS = 1800
