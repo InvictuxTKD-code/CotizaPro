@@ -9,7 +9,7 @@ function Obra({ o }) {
     <figure className="obra">
       {o.youtube ? <iframe title={o.titulo} src={`https://www.youtube-nocookie.com/embed/${o.youtube}`} allowFullScreen loading="lazy" />
         : o.video ? <video src={o.video} controls preload="metadata" />
-        : <img src={o.foto} alt={o.titulo} loading="lazy" />}
+          : <img src={o.foto} alt={o.titulo} loading="lazy" />}
       <figcaption><strong>{o.titulo}</strong>{o.lugar && <span>{o.lugar}</span>}</figcaption>
     </figure>
   );
