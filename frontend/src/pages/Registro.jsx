@@ -136,11 +136,12 @@ export default function Registro() {
           </div>
 
           <div className="fila">
-            <Campo etiqueta="RUT" ayuda="Ej: 12.345.678-5">
+            <Campo etiqueta="RUT">
               <input
                 value={f.rut}
                 onChange={set("rut")}
                 required
+                placeholder="Ej: 12.345.678-5"
               />
             </Campo>
 

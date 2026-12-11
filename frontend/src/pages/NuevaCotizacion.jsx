@@ -104,9 +104,9 @@ export default function NuevaCotizacion() {
         detalles: f.requiere_medicion
           ? []
           : items.map((i) => ({
-              ...i,
-              tipo_acabado: Number(i.tipo_acabado)
-            }))
+            ...i,
+            tipo_acabado: Number(i.tipo_acabado)
+          }))
       };
 
       const { data } = await api.post(
@@ -181,11 +181,10 @@ export default function NuevaCotizacion() {
         <div className="opciones">
 
           <label
-            className={`opcion ${
-              f.origen_materiales === "EMPRESA"
-                ? "sel"
-                : ""
-            }`}
+            className={`opcion ${f.origen_materiales === "EMPRESA"
+              ? "sel"
+              : ""
+              }`}
           >
             <input
               type="radio"
@@ -209,11 +208,10 @@ export default function NuevaCotizacion() {
           </label>
 
           <label
-            className={`opcion ${
-              f.origen_materiales === "CLIENTE"
-                ? "sel"
-                : ""
-            }`}
+            className={`opcion ${f.origen_materiales === "CLIENTE"
+              ? "sel"
+              : ""
+              }`}
           >
 
             <input
@@ -242,8 +240,15 @@ export default function NuevaCotizacion() {
         </div>
 
         {f.origen_materiales === "EMPRESA" && (
-          <div className="fila">
-
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "2rem",
+              flexWrap: "wrap",
+              marginTop: "1rem"
+            }}
+          >
             <Campo
               etiqueta="N° de pintores (opcional)"
               ayuda="Nos ayuda a estimar rodillos y brochas."
@@ -251,6 +256,9 @@ export default function NuevaCotizacion() {
               <input
                 type="number"
                 min="0"
+                max="99"
+                placeholder="Ej: 3"
+                style={{ width: "110px" }}
                 value={f.num_pintores}
                 onChange={set("num_pintores")}
               />
@@ -260,11 +268,13 @@ export default function NuevaCotizacion() {
               <input
                 type="number"
                 min="1"
+                max="99"
+                placeholder="Ej: 2"
+                style={{ width: "110px" }}
                 value={f.semanas_obra}
                 onChange={set("semanas_obra")}
               />
             </Campo>
-
           </div>
         )}
 
@@ -321,6 +331,7 @@ export default function NuevaCotizacion() {
                 <button
                   type="button"
                   className="btn sec"
+                  style={{ marginBottom: "1rem" }}
                   onClick={cargarCatalogo}
                 >
                   Actualizar catálogo
